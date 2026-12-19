@@ -1,4 +1,4 @@
-R2P2_DARWIN_REPO = ENV["R2P2_DARWIN_REPO"] || "https://github.com/bash0C7/R2P2-darwin.git"
+R2P2_DARWIN_REPO = ENV["R2P2_DARWIN_REPO"] || "https://github.com/minishibakobo/R2P2-darwin.git"
 R2P2_DARWIN_REF  = ENV["R2P2_DARWIN_REF"]  || "main"
 
 namespace :vendor do

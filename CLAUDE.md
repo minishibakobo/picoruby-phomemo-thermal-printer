@@ -1,6 +1,6 @@
 # picoruby-phomemo-thermal-printer
 
-Phomemo T02 感熱プリンターを BLE で制御する PicoRuby の mrbgem。使い方は `README.md`。Mac アプリと CLI は `bash0C7/thermal-printer` にある。
+Phomemo T02 感熱プリンターを BLE で制御する PicoRuby の mrbgem。使い方は `README.md`。Mac アプリ、iPhone アプリ、CLI は `minishibakobo/thermal-printer` にある。
 
 ## 安全規則（プリンターを守る）
 
