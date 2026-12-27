@@ -1,3 +1,5 @@
+require "test_helper"
+
 class CommandTest < Picotest::Test
   def c; PhomemoThermalPrinter::Command; end
 

@@ -1,3 +1,5 @@
+require "test_helper"
+
 class StatusTest < Picotest::Test
   def decode(s)
     PhomemoThermalPrinter::StatusDecoder.new.feed(s)

@@ -1,3 +1,5 @@
+require "test_helper"
+
 class PacketTest < Picotest::Test
   def pk
     PhomemoThermalPrinter::Packet

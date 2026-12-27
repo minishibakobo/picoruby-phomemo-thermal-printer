@@ -1,3 +1,5 @@
+require "test_helper"
+
 class PrintSessionTest < Picotest::Test
   class Blocks
     def initialize(list); @list = list; @i = 0; end
