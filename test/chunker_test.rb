@@ -1,3 +1,5 @@
+require "test_helper"
+
 class ChunkerTest < Picotest::Test
   def test_chunks_never_exceed_the_size_and_preserve_bytes
     ch = PhomemoThermalPrinter::Chunker.new(128)

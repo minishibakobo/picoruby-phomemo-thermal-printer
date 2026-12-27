@@ -1,3 +1,5 @@
+require "test_helper"
+
 class PbmReaderTest < Picotest::Test
   class ChunkIO
     attr_reader :max_read

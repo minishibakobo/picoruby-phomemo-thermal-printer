@@ -1,3 +1,5 @@
+require "test_helper"
+
 class StatusSessionTest < Picotest::Test
   def fake(**opts)
     FakeTransport.new(FakeClock.new, **opts)

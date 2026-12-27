@@ -1,26 +1,24 @@
-require "minitest/autorun"
-require "rake"
-require "tmpdir"
-require "fileutils"
+require "#{Dir.pwd}/tools/send_path_check"
 
-load File.expand_path("../../rakelib/check.rake", __dir__)
-
-class SendPathsTest < Minitest::Test
+class SendPathsTest < Picotest::Test
   SESSION = "mrblib/phomemo_thermal_printer/session.rb"
   TRANSPORT = "mrblib/phomemo_thermal_printer/transport.rb"
   CLEAN_SESSION = "class S\n  def emit(bytes)\n    @transport.write_chunk(bytes)\n  end\nend\n"
 
   def tree
-    Dir.mktmpdir do |root|
-      put(root, SESSION, CLEAN_SESSION)
-      yield root
-    end
+    io = IO.popen("mktemp -d")
+    root = io.read.chomp
+    io.close
+    put(root, SESSION, CLEAN_SESSION)
+    yield root
+  ensure
+    system("rm", "-rf", root)
   end
 
   def put(root, rel, text)
     path = File.join(root, rel)
-    FileUtils.mkdir_p(File.dirname(path))
-    File.write(path, text)
+    system("mkdir", "-p", File.dirname(path))
+    File.open(path, "w") { |f| f.write(text) }
   end
 
   def test_the_clean_layout_has_no_violation
@@ -62,6 +60,20 @@ class SendPathsTest < Minitest::Test
     end
   end
 
+  def test_a_ble_write_outside_the_transport_is_a_violation
+    tree do |root|
+      put(root, "mrblib/phomemo_thermal_printer/other.rb", "x.write_value_of_characteristic_without_response(h, d)\n")
+      assert_equal 1, SendPathCheck.violations(root).size
+    end
+  end
+
+  def test_tools_are_scanned
+    tree do |root|
+      put(root, "tools/probe.rb", "t.write_chunk(b)\n")
+      assert_equal 1, SendPathCheck.violations(root).size
+    end
+  end
+
   def test_dynamic_dispatch_forms_are_violations
     forms = [
       "t.send(:write_chunk, b)",
@@ -71,12 +83,13 @@ class SendPathsTest < Minitest::Test
       "t.__send__(name, b)",
       "t.method(:x)",
     ]
-    forms.each do |form|
+    missed = forms.select do |form|
       tree do |root|
         put(root, "mrblib/probe.rb", "#{form}\n")
-        refute_empty SendPathCheck.violations(root), form
+        SendPathCheck.violations(root).empty?
       end
     end
+    assert_equal [], missed
   end
 
   def test_names_that_only_start_with_send_are_not_violations
@@ -95,7 +108,7 @@ class SendPathsTest < Minitest::Test
 
   def test_the_checker_itself_is_not_scanned
     tree do |root|
-      put(root, "rakelib/check.rake", "NEEDLES = ['send(', 'write_chunk']\n")
+      put(root, SendPathCheck::SELF, "NEEDLES = ['send(', 'write_chunk']\n")
       assert_equal [], SendPathCheck.violations(root)
     end
   end
@@ -114,14 +127,9 @@ class SendPathsTest < Minitest::Test
      "@write_values", "@read_values"].each do |text|
       tree do |root|
         put(root, TRANSPORT, "class T\n  def x\n    #{text}\n  end\nend\n")
-        found = SendPathCheck.violations(root)
-        assert_equal 1, found.size, text
-        assert_includes found[0], TRANSPORT
+        assert_equal ["#{TRANSPORT}:3: #{SendPathCheck::RULES.keys.find { |name| name.is_a?(String) && text.include?(name) }}"],
+                     SendPathCheck.violations(root)
       end
     end
-  end
-
-  def test_the_real_tree_is_clean
-    assert_equal [], SendPathCheck.violations(File.expand_path("../..", __dir__))
   end
 end

@@ -1,3 +1,5 @@
+require "test_helper"
+
 class PngWriterTest < Picotest::Test
   HEX = "0123456789abcdef"
 

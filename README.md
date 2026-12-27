@@ -80,14 +80,14 @@ conf.gem gemdir: "/path/to/picoruby-phomemo-thermal-printer"
 
 ## テスト
 
-```
-mise exec ruby@4.0.5 -- rake vendor:setup   # R2P2-darwin と、port-darwin ブランチの picoruby を取得
-mise exec ruby@4.0.5 -- rake test
+この repo は [`pico`](https://github.com/minishibakobo/picoruby-selfhost) の project です。PicoRuby の版は `pico.yml` と `pico.lock` にあります。
+
+```console
+picorake test   # または rake test
 ```
 
-- `rake test:ruby` は、BLE なしのテスト VM を `rake picotest:build` で作り、`test/` を picotest で実行します。`FILTER` でファイルを絞り込めます。picoruby-ble を必要とする `transport.rb` は、テスト VM に読み込みません。
-- `rake test:tools` は、`tools/test` の CRuby のテストを実行します。
-- `rake check:send_paths` は、BLE の書き込み呼び出しが決めた場所にだけあること、`picoruby-ble` の内部名に触れていないことを検査します。
+- `test:ruby` は、入れた PicoRuby の VM で `test/` の picotest を実行します。`FILTER` でファイルを絞り込めます。この VM には BLE がないので、`transport.rb` は compile できることだけを確かめます。
+- `check:send_paths` は、BLE の書き込み呼び出しが決めた場所にだけあること、`picoruby-ble` の内部名に触れていないことを検査します。
 
 どれも実機なしで動きます。
 
